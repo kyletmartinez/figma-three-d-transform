@@ -42,7 +42,7 @@
                     '    if (!layer) { alert("Select a layer first."); return; }',
                     '    var transform = layer.property("ADBE Transform Group");',
                     '    app.beginUndoGroup("Apply 3D Transform");',
-                    '    layer.threeD = true;',
+                    '    layer.threeDLayer = true;',
                     `    transform.property("ADBE Orientation").setValue([${orientation}]);`,
                     `    transform.property("ADBE Rotate X").setValue(${xRotation});`,
                     `    transform.property("ADBE Rotate Y").setValue(${yRotation});`,
