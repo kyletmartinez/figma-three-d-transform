@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>3D Transform for After Effects</title>
+        <style>
+            button {
+                background-color: var(--figma-color-bg-brand);
+                border-radius: 6px;
+                border: 2px solid transparent;
+                color: var(--figma-color-text-onbrand);
+                font-family: "Inter", sans-serif;
+                font-size: 11px;
+                font-weight: 500;
+                height: 32px;
+                letter-spacing: .005em;
+                line-height: 16px;
+                padding: 0 16px;
+                user-select: none;
+            }
+
+            button:active,
+            button:focus {
+                border: 2px solid rgba(0, 0, 0, 0.3);
+            }
+        </style>
+    </head>
+    <body>
+        <button id="download">Download</button>
+        <script>
+            document.getElementById("download").addEventListener("click", () => {
+                parent.postMessage({ pluginMessage: { type: "get-three-d-transform" }}, "*");
+            });
+
+            const getJSX = transform => {
+                const { orientation, xRotation, yRotation, zRotation } = transform;
+                return [
+                    '(function applyTransform() {',
+                    '    var comp = app.project.activeItem;',
+                    '    var layer = comp && comp.selectedLayers && comp.selectedLayers[0];',
+                    '    if (!layer) { alert("Select a layer first."); return; }',
+                    '    var transform = layer.property("ADBE Transform Group");',
+                    '    app.beginUndoGroup("Apply 3D Transform");',
+                    '    layer.threeD = true;',
+                    `    transform.property("ADBE Orientation").setValue([${orientation}]);`,
+                    `    transform.property("ADBE Rotate X").setValue(${xRotation});`,
+                    `    transform.property("ADBE Rotate Y").setValue(${yRotation});`,
+                    `    transform.property("ADBE Rotate Z").setValue(${zRotation});`,
+                    '    app.endUndoGroup();',
+                    '})();',
+                ].join("\n");
+            };
+
+            window.addEventListener("message", event => {
+                const data = event.data.pluginMessage;
+
+                if (!data?.transform) return;
+
+                const jsx = getJSX(data.transform);
+
+                const blob = new Blob([jsx], { type: "text/plain" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "Apply-Transform.jsx";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 0);
+            });
+        </script>
+    </body>
+</html>
